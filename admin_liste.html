@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestion SOS Tech</title>
+    <style>
+        body { font-family: sans-serif; background: #f4f7f6; padding: 20px; }
+        .card-admin { background: white; padding: 15px; margin: 10px auto; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); max-width: 600px; }
+        .btn-del { background: #e74c3c; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <header style="text-align: center;"><h1>🛠️ Gérer les Prestataires</h1></header>
+    <div id="liste-admin">Chargement...</div>
+    <a href="index.html" style="display:block; text-align:center; margin-top:20px; font-weight:bold; color: #2c3e50; text-decoration:none;">⬅️ Retour Accueil</a>
+
+    <script>
+        // LIGNE MAGIQUE ICI AUSSI
+        const URL_API = window.location.origin;
+
+        async function charger() {
+            const res = await fetch(URL_API + "/techniciens");
+            const techs = await res.json();
+            const div = document.getElementById('liste-admin');
+            div.innerHTML = '';
+            techs.forEach(t => {
+                div.innerHTML += `<div class="card-admin"><div><strong>${t.nom_complet}</strong><br><small>${t.specialite}</small></div><button class="btn-del" onclick="supprimer(${t.id})">Supprimer</button></div>`;
+            });
+        }
+        async function supprimer(id) {
+            const mdp = prompt("Veuillez saisir le code de sécurité :");
+            if (!mdp) return;
+            const res = await fetch(URL_API + "/supprimer", {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ id: id, code_admin: mdp })
+            });
+            const data = await res.json();
+            if(res.ok) { alert("Supprimé !"); charger(); } else { alert(data.message); }
+        }
+        charger();
+    </script>
+</body>
+</html>

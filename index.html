@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOS Tech Mali</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>SOS Tech Mali 🛠️</h1>
+        <p>Maintenance & Web - Bamako</p>
+        <input type="text" id="searchBar" placeholder="Rechercher..." onkeyup="filtrer()">
+    </header>
+    <div id="liste-tech" class="container">Chargement...</div>
+    <footer style="text-align: center; margin-top: 50px; padding: 20px; border-top: 1px solid #eee;">
+        <a href="inscription.html" style="color: #e74c3c; text-decoration: none; font-weight: bold; margin-right: 20px;">+ Ajouter</a>
+        <a href="admin_liste.html" style="color: #95a5a6; text-decoration: none; font-size: 0.8em;">[ Gérer / Supprimer ]</a>
+    </footer>
+
+    <script>
+        let techniciens = [];
+        // LIGNE MAGIQUE : Détecte l'adresse du serveur automatiquement
+        const URL_API = window.location.origin;
+
+        async function charger() {
+            try {
+                const res = await fetch(URL_API + "/techniciens");
+                techniciens = await res.json();
+                afficher(techniciens);
+            } catch (e) { console.error("Erreur de connexion"); }
+        }
+        function afficher(liste) {
+            const div = document.getElementById('liste-tech');
+            div.innerHTML = '';
+            liste.forEach(t => {
+                div.innerHTML += `<div class="card"><h3>${t.nom_complet}</h3><p>🔧 ${t.specialite}</p><p>📍 ${t.quartier}</p><a href="https://wa.me/${t.telephone}" class="btn-whatsapp" target="_blank">WhatsApp</a></div>`;
+            });
+        }
+        function filtrer() {
+            const val = document.getElementById('searchBar').value.toLowerCase();
+            afficher(techniciens.filter(t => t.quartier.toLowerCase().includes(val) || t.specialite.toLowerCase().includes(val)));
+        }
+        charger();
+    </script>
+</body>
+</html>
